@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include "libft.h"
+#include <bsd/string.h>
 
 // struct TestStruct {
 //     long	num;
@@ -647,6 +648,260 @@ void	test_strlcat(size_t (*testfunc)(char*, const char*, size_t))
 	}
 }
 
+void	test_strchr(char* (*testfunc)(const char*, int), char* (*realfunc)(const char*, int))
+{
+	char haystack1[] = "Bonsoir messieurs dames";
+	char needle1 = 'o';
+    char destination[60];
+	char ft_destination[60];
+
+	destination[0] = '\0';
+	ft_destination[0] = '\0';
+
+	// printf("\nTesting finding the needle;\n\n");    
+	
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %c\n", (char)needle1);
+    // printf("Pointer to the location of the needle with our function: %s\n", testfunc(haystack1, needle1));
+	// printf("Pointer to the location of the needle with the real strchr: %s\n", realfunc(haystack1, needle1));
+	assert(testfunc(haystack1, needle1) == realfunc(haystack1, needle1));
+
+	// printf("\nTesting not finding the needle;\n\n");    
+	
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %c\n", 'h');
+    // printf("Pointer to the location of the needle with our function: %s\n", testfunc(haystack1, 'h'));
+	// printf("Pointer to the location of the needle with the real realfunc: %s\n", realfunc(haystack1, 'h'));
+	assert(testfunc(haystack1, 'h') == realfunc(haystack1, 'h'));
+
+	// printf("\nTesting with an empty needle;\n\n");
+	
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %c\n", destination[0]);
+    // printf("Pointer to the location of the needle with our function: %s\n", testfunc(haystack1, destination[0]));
+	// printf("Pointer to the location of the needle with the real realfunc: %s\n", realfunc(haystack1, destination[0]));
+	assert(testfunc(haystack1, destination[0]) == realfunc(haystack1, destination[0]));
+
+	// printf("\nTesting with an empty haystack (I don't think that can count as an haystack);\n\n");    
+
+	// printf("Haysack: %s\n", ft_destination);
+	// printf("Needle: %c\n", needle1);
+    // printf("Pointer to the location of the needle with our function: %s\n", testfunc(ft_destination, needle1));
+	// printf("Pointer to the location of the needle with the real realfunc: %s\n", realfunc(ft_destination, needle1));
+	assert(testfunc(ft_destination, needle1) == realfunc(ft_destination, needle1));
+
+	// printf("\nTesting with an empty needle, and an empty haystack (what are we doing here, exactly?);\n\n");    
+
+	// printf("Haysack: %s\n", destination);
+	// printf("Needle: %c\n", ft_destination[0]);
+    // printf("Pointer to the location of the needle with our function: %s\n", testfunc(destination, ft_destination[0]));
+	// printf("Pointer to the location of the needle with the real realfunc: %s\n", realfunc(destination, ft_destination[0]));
+	assert(testfunc(destination, ft_destination[0]) == realfunc(destination, ft_destination[0]));
+
+	// printf("\nTesting with an int that's outside normal boundary ranges);\n\n");    
+	
+	// printf("Haysack: %s\n", destination);
+	// printf("Needle: %c\n", 0xFF);
+    // printf("Pointer to the location of the needle with our function: %s\n", testfunc(destination, 0xFF));
+	// printf("Pointer to the location of the needle with the real realfunc: %s\n", realfunc(destination, 0xFF));
+	assert(testfunc(destination, 0xFF) == realfunc(destination, 0xFF));
+
+}
+
+void	test_strncmp(int (*testfunc)(const char *, const char *, size_t))
+{
+	// printf("Note that the standard only guarantees that the result should be positive, negative, or 0\n depending on the comparison between s1 and s2, not that we should have a result \nprecisely corresponding to the difference between the two ascii values.\n\n");
+
+	// printf("Testing with ft_strcmp('ABC', 'ABC', 2), the result should be %i, and our result is %i\n", strncmp("ABC", "ABC", 2), testfunc("ABC", "ABC", 2));
+	assert(testfunc("ABC", "ABC", 2) == 0);
+
+	// printf("Testing with ft_strcmp('ABC', 'AB', 2), the result should be %i, and our result is %i\n", strncmp("ABC", "AB", 2), testfunc("ABC", "AB", 2));
+	assert(testfunc("ABC", "AB", 2) == 0);
+
+	// printf("Testing with ft_strcmp('ABA', 'ABZ', 2), the result should be %i, and our result is %i\n", strncmp("ABA", "ABZ", 2), testfunc("ABA", "ABZ", 2));
+	assert(testfunc("ABA", "ABZ", 2) == 0);
+
+	// printf("Testing with ft_strcmp('\\201', 'A', 2), the result should be %i, and our result is %i\n", strncmp("\201B", "AB", 2), testfunc("\201B", "AB", 2));
+	assert(testfunc("\201B", "AB", 2) > 0);
+
+	// printf("Testing with ft_strcmp('AAA', 'ZZZ', 0), the result should be %i, and our result is %i\n", strncmp("AAA", "ZZZ", 0), testfunc("AAA", "ZZZ", 0));
+	assert(testfunc("AAA", "ZZZ", 0) == 0);
+
+	// printf("Testing with ft_strcmp('', '', 6), the result should be %i, and our result is %i\n", strncmp("", "", 6), testfunc("", "", 0));
+	assert(testfunc("", "", 6) == 0);
+
+	// printf("Testing with ft_strcmp('', 'G', 6), the result should be %i, and our result is %i\n", strncmp("", "G", 1), testfunc("", "G", 1));
+	assert(testfunc("", "G", 6) < 0);
+}
+
+void	test_memchr(void* (*testfunc)(const void*, int, size_t), void* (*realfunc)(const void*, int, size_t))
+{
+	char haystack1[] = "Bonsoir messieurs dames";
+	char needle1 = 'o';
+    char destination[60];
+	char ft_destination[60];
+
+	destination[0] = '\0';
+	ft_destination[0] = '\0';
+
+	// printf("\nTesting finding the needle;\n\n");    
+	
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %c\n", (char)needle1);
+    // printf("Pointer to the location of the needle with our function: %s\n", (char *)testfunc(haystack1, needle1, strlen(haystack1)));
+	// printf("Pointer to the location of the needle with the real memchr: %s\n", (char *)realfunc(haystack1, needle1, strlen(haystack1)));
+	assert(testfunc(haystack1, needle1, strlen(haystack1)) == realfunc(haystack1, needle1, strlen(haystack1)));
+
+	// printf("\nTesting not finding the needle;\n\n");    
+	
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %c\n", 'h');
+    // printf("Pointer to the location of the needle with our function: %s\n", (char *)testfunc(haystack1, 'h', strlen(haystack1)));
+	// printf("Pointer to the location of the needle with the real memchr: %s\n", (char *)testfunc(haystack1, 'h', strlen(haystack1)));
+	assert(testfunc(haystack1, 'h', strlen(haystack1)) == realfunc(haystack1, 'h', strlen(haystack1)));
+
+	// printf("\nTesting with an empty needle;\n\n");
+	
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %c\n", destination[0]);
+    // printf("Pointer to the location of the needle with our function: %s\n", (char *)testfunc(haystack1, destination[0], 1));
+	// printf("Pointer to the location of the needle with the real memchr: %s\n", (char *)realfunc(haystack1, destination[0], 1));
+	assert(testfunc(haystack1, destination[0], 1) == realfunc(haystack1, destination[0], 1));
+
+	// printf("\nTesting with an empty haystack (I don't think that can count as an haystack);\n\n");    
+
+	// printf("Haysack: %s\n", ft_destination);
+	// printf("Needle: %c\n", needle1);
+    // printf("Pointer to the location of the needle with our function: %s\n", (char *)testfunc(ft_destination, needle1, 1));
+	// printf("Pointer to the location of the needle with the real memchr: %s\n", (char *)realfunc(ft_destination, needle1, 1));
+	assert(testfunc(ft_destination, needle1, 1) == realfunc(ft_destination, needle1, 1));
+
+	// printf("\nTesting with an empty needle, and an empty haystack (what are we doing here, exactly?);\n\n");    
+
+	// printf("Haysack: %s\n", destination);
+	// printf("Needle: %c\n", ft_destination[0]);
+    // printf("Pointer to the location of the needle with our function: %s\n", (char *)testfunc(destination, ft_destination[0], 1));
+	// printf("Pointer to the location of the needle with the real memchr: %s\n", (char *)realfunc(destination, ft_destination[0], 1));
+	assert(testfunc(destination, ft_destination[0], 1) == realfunc(destination, ft_destination[0], 1));
+
+	// printf("\nTesting with an int that's outside normal boundary ranges);\n\n");    
+	
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %c\n", 0xFF);
+    // printf("Pointer to the location of the needle with our function: %s\n", (char *)testfunc(haystack1, 0xFF, strlen(haystack1)));
+	// printf("Pointer to the location of the needle with the real memchr: %s\n", (char *)realfunc(haystack1, 0xFF, strlen(haystack1)));
+	assert(testfunc(haystack1, 0xFF, strlen(haystack1)) == realfunc(haystack1, 0xFF, strlen(haystack1)));
+
+	// printf("\nTesting with a needle that's right past the given number of bytes to traverse);\n\n");    
+	
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %c\n", 'm');
+    // printf("Pointer to the location of the needle with our function: %s\n", (char *)testfunc(haystack1, 'm', 8));
+	// printf("Pointer to the location of the needle with the real memchr: %s\n", (char *)realfunc(haystack1, 'm', 8));
+	assert(testfunc(haystack1, 'm', 8) == realfunc(haystack1, 'm', 8));
+}
+
+void	test_memcmp(int (*testfunc)(const void *, const void *, size_t))
+{
+	// printf("Note that the standard only guarantees that the result should be positive, negative, or 0\n depending on the comparison between s1 and s2, not that we should have a result \nprecisely corresponding to the difference between the two ascii values.\n\n");
+
+	// printf("Testing with ft_memcmp('ABC', 'ABC', 2), the result should be %i, and our result is %i\n", memcmp("ABC", "ABC", 2), testfunc("ABC", "ABC", 2));
+	assert(testfunc("ABC", "ABC", 2) == 0);
+
+	// printf("Testing with ft_memcmp('ABC', 'AB', 2), the result should be %i, and our result is %i\n", memcmp("ABC", "AB", 2), testfunc("ABC", "AB", 2));
+	assert(testfunc("ABC", "AB", 2) == 0);
+
+	// printf("Testing with ft_memcmp('ABA', 'ABZ', 2), the result should be %i, and our result is %i\n", memcmp("ABA", "ABZ", 2), testfunc("ABA", "ABZ", 2));
+	assert(testfunc("ABA", "ABZ", 2) == 0);
+
+	// printf("Testing with ft_memcmp('\\201', 'A', 2), the result should be %i, and our result is %i\n", memcmp("\201B", "AB", 2), testfunc("\201B", "AB", 2));
+	assert(testfunc("\201B", "AB", 2) > 0);
+
+	// printf("Testing with ft_memcmp('AAA', 'ZZZ', 0), the result should be %i, and our result is %i\n", memcmp("AAA", "ZZZ", 0), testfunc("AAA", "ZZZ", 0));
+	assert(testfunc("AAA", "ZZZ", 0) == 0);
+
+	// printf("Testing with ft_memcmp('', '', 6), the result should be %i, and our result is %i\n", memcmp("", "", 6), testfunc("", "", 0));
+	assert(testfunc("", "", 6) == 0);
+
+	// printf("Testing with ft_memcmp('', 'G', 6), the result should be %i, and our result is %i\n", memcmp("", "G", 1), testfunc("", "G", 1));
+	assert(testfunc("", "G", 6) < 0);
+}
+
+void	test_strnstr(char* (*testfunc)(const char*, const char*, size_t))
+{
+	char haystack1[] = "Bonsoir messieurs dames";
+	char needle1[] = "sieur";
+    char destination[60];
+	char ft_destination[60];
+
+	destination[0] = '\0';
+	ft_destination[0] = '\0';
+
+	// printf("\nTesting finding the needle;\n\n");    
+	// 
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %s\n", needle1);
+    // printf("Pointer to the start of the location of the needle with our function: %s\n", testfunc(haystack1, needle1, strlen(haystack1)));
+	// printf("Pointer to the start of the location of the needle with the real strnstr: %s\n", strnstr(haystack1, needle1, strlen(haystack1)));
+	assert(testfunc(haystack1, needle1, strlen(haystack1)) == strnstr(haystack1, needle1, strlen(haystack1)));
+
+	// printf("\nTesting not finding the needle;\n\n");    
+	// 
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %s\n", "houba houba");
+    // printf("Pointer to the start of the location of the needle with our function: %s\n", testfunc(haystack1, "houba houba", strlen(haystack1)));
+	// printf("Pointer to the start of the location of the needle with the real strnstr: %s\n", strnstr(haystack1, "houba houba", strlen(haystack1)));
+	assert(testfunc(haystack1, "houba houba", strlen(haystack1)) == strnstr(haystack1, "houba houba", strlen(haystack1)));
+
+	// printf("\nTesting with an empty needle;\n\n");    
+	// 
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %s\n", destination);
+    // printf("Pointer to the start of the location of the needle with our function: %s\n", testfunc(haystack1, destination, 1));
+	// printf("Pointer to the start of the location of the needle with the real strnstr: %s\n", strnstr(haystack1, destination, 1));
+	assert(testfunc(haystack1, destination, 1) == strnstr(haystack1, destination, 1));
+
+	// printf("\nTesting with an empty haytack (I don't think that can count as an haystack);\n\n");    
+// 
+	// printf("Haysack: %s\n", ft_destination);
+	// printf("Needle: %s\n", needle1);
+    // printf("Pointer to the start of the location of the needle with our function: %s\n", testfunc(ft_destination, needle1, 1));
+	// printf("Pointer to the start of the location of the needle with the real strnstr: %s\n", strnstr(ft_destination, needle1, 1));
+	assert(testfunc(ft_destination, needle1, 1) == strnstr(ft_destination, needle1, 1));
+
+	// printf("\nTesting with an empty needle, and an empty haystack (what are we doing here, exactly?);\n\n");    
+	// 
+	// printf("Haysack: %s\n", destination);
+	// printf("Needle: %s\n", ft_destination);
+    // printf("Pointer to the start of the location of the needle with our function: %s\n", testfunc(destination, ft_destination, 1));
+	// printf("Pointer to the start of the location of the needle with the real strnstr: %s\n", strnstr(destination, ft_destination, 1));
+	assert(testfunc(destination, ft_destination, 1) == strnstr(destination, ft_destination, 1));
+
+	// printf("\nTesting with a needle that's right past the given number of bytes to traverse);\n\n");    
+// 
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %c\n", 'm');
+    // printf("Pointer to the location of the needle with our function: %s\n", (char *)testfunc(haystack1, "m", 8));
+	// printf("Pointer to the location of the needle with the real memchr: %s\n", (char *)strnstr(haystack1, "m", 8));
+	assert(testfunc(haystack1, "m", 8) == strnstr(haystack1, "m", 8));
+
+	// printf("\nTesting with a zero bytes read);\n\n");    
+// 
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %c\n", 'm');
+    // printf("Pointer to the location of the needle with our function: %s\n", (char *)testfunc(haystack1, "m", 0));
+	// printf("Pointer to the location of the needle with the real memchr: %s\n", (char *)strnstr(haystack1, "m", 0));
+	assert(testfunc(haystack1, "m", 0) == strnstr(haystack1, "m", 0));
+
+	printf("\nTesting with a needle going past the amount of bytes given (the function must not return the haystack if it's cut off) );\n\n");    
+
+	printf("Haysack: %s\n", haystack1);
+	printf("Needle: %s\n", needle1);
+    printf("Pointer to the start of the location of the needle with our function: %s\n", testfunc(haystack1, needle1, 15));
+	printf("Pointer to the start of the location of the needle with the real strnstr: %s\n", strnstr(haystack1, needle1, 15));
+	assert(testfunc(haystack1, needle1, 15) == strnstr(haystack1, needle1, 15));
+}
+
 int	main(void)
 {
 	printf("Testing ft_isalpha:\n");
@@ -716,7 +971,7 @@ int	main(void)
 	changing its behavior */
 
 	// char overlapping_buffer[] = "abcdefghijklmnopqrstuvwxyz";
-	// ft_memcpy(overlapping_buffer + 8, overlapping_buffer + 8, 8);
+	// ft_memcpy(overlapping_buffer + 8, overlappingm:\n");_buffer + 8, 8);
 	// for (int ite = 0; ite < 26; ite++)
 	// 	printf("%c", overlapping_buffer[ite]);
 	// printf("\n");
@@ -747,4 +1002,29 @@ int	main(void)
 	assert(ft_tolower('0') == tolower('0'));
 	assert(ft_tolower(')') == tolower(')'));
 	printf("...\nTests ft_tolower passed!\n\n\n");
+
+	printf("Testing ft_strchr:\n");
+	test_strchr(ft_strchr, strchr);
+	printf("...\nTests ft_strchr passed!\n\n\n");
+
+	printf("Testing ft_strrchr:\n");
+	test_strchr(ft_strrchr, strrchr);
+	printf("...\nTests ft_strrchr passed!\n\n\n");
+
+	printf("Testing ft_strncmp:\n");
+	test_strncmp(ft_strncmp);
+	printf("...\nTests ft_strncmp passed!\n\n\n");
+
+	printf("Testing ft_memchr:\n");
+	test_memchr(ft_memchr, memchr);
+	printf("...\nTests ft_memchr passed!\n\n\n");
+
+	printf("Testing ft_memcmp:\n");
+	test_memcmp(ft_memcmp);
+	printf("...\nTests ft_memcmp passed!\n\n\n");
+
+	printf("Testing ft_strnstr:\n");
+	test_strnstr(ft_strnstr);
+	printf("...\nTests ft_strnstr passed!\n\n\n");
+
 }
