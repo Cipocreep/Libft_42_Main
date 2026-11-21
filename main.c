@@ -642,7 +642,7 @@ void	test_strlcat(size_t (*testfunc)(char*, const char*, size_t))
 	char *strings_to_free[] = {buffer_source, buffer_dest, buffer_source2, buffer_dest2};
 
 	// printf( "%zu\n", strlen(*strings_to_free));
-	for (size_t ite = 0; ite < 2; ite++)
+	for (size_t ite = 0; ite < 4; ite++)
 	{
 		free(strings_to_free[ite]);
 	}
@@ -893,13 +893,275 @@ void	test_strnstr(char* (*testfunc)(const char*, const char*, size_t))
 	// printf("Pointer to the location of the needle with the real memchr: %s\n", (char *)strnstr(haystack1, "m", 0));
 	assert(testfunc(haystack1, "m", 0) == strnstr(haystack1, "m", 0));
 
-	printf("\nTesting with a needle going past the amount of bytes given (the function must not return the haystack if it's cut off) );\n\n");    
+	// printf("\nTesting with a needle going past the amount of bytes given (the function must not return the haystack if it's cut off) );\n\n");    
 
-	printf("Haysack: %s\n", haystack1);
-	printf("Needle: %s\n", needle1);
-    printf("Pointer to the start of the location of the needle with our function: %s\n", testfunc(haystack1, needle1, 15));
-	printf("Pointer to the start of the location of the needle with the real strnstr: %s\n", strnstr(haystack1, needle1, 15));
+	// printf("Haysack: %s\n", haystack1);
+	// printf("Needle: %s\n", needle1);
+    // printf("Pointer to the start of the location of the needle with our function: %s\n", testfunc(haystack1, needle1, 15));
+	// printf("Pointer to the start of the location of the needle with the real strnstr: %s\n", strnstr(haystack1, needle1, 15));
 	assert(testfunc(haystack1, needle1, 15) == strnstr(haystack1, needle1, 15));
+}
+
+void	test_atoi(int (*testfunc)(const char*))
+{
+	char num_in_ascii0[] = " +1234ab567";
+	// char num_in_ascii0_special_chars[] = " +1234ab567";
+
+	char num_in_ascii1[] = "		\n		\n \n\n\n++-2202oooe";
+	// char num_in_ascii1_special_chars[] = "		\\n		\\n \\n\\n\\n++-2202oooe";
+
+	char num_in_ascii2[] = "				\n\n\n\n2147483647oooe";
+	// char num_in_ascii2_special_chars[] = "				\\n\\n\\n\\n2147483647oooe";
+
+	char num_in_ascii3[] = "				\n\n\n\n-2147483648oooe";
+	// char num_in_ascii3_special_chars[] = "				\\n\\n\\n\\n-2147483648oooe";
+
+	char num_in_ascii4[] = "	\v \f\n \r\t\v-8\vooe";
+	// char num_in_ascii4_special_chars[] = "	\\v \\f\\n \\r\\t\\v-8\\vooe";
+
+	// char num_in_ascii5[] = "	\t	\r\t	\v\f	\n\n\n\n-2147483648893#ooe\r\td";
+	// char num_in_ascii5_special_chars[] = "	\\t	\\r\\t	\\v\\f	\\n\\n\\n\\n-2147483648#ooe\\r\\td";
+
+
+	// printf("\nTesting provided exemple;\n\n");
+	// 
+	// printf("Our number in chars: \"%s\"\n", num_in_ascii0_special_chars);
+    // printf("Result with our function: %i\n", testfunc(num_in_ascii0));
+	// printf("Expected result: %i\n", atoi(num_in_ascii0));
+	assert(testfunc(num_in_ascii0) == atoi(num_in_ascii0));
+
+	// printf("\nTesting basic behavior;\n\n");
+	// 
+	// printf("Our number in chars: \"%s\"\n", num_in_ascii1_special_chars);
+    // printf("Result with our function: %i\n", testfunc(num_in_ascii1));
+	// printf("Expected result: %i\n", atoi(num_in_ascii1));
+	assert(testfunc(num_in_ascii1) == atoi(num_in_ascii1));
+
+	// printf("\nTesting max positive int;\n\n");    
+	// 
+	// printf("Our number in chars: \"%s\"\n", num_in_ascii2_special_chars);
+    // printf("Result with our function: %i\n", testfunc(num_in_ascii2));
+	// printf("Expected result: %i\n", atoi(num_in_ascii2));
+	assert(testfunc(num_in_ascii2) == atoi(num_in_ascii2));
+
+	// printf("\nTesting int positive int;\n\n");
+	// 
+	// printf("Our number in chars: \"%s\"\n", num_in_ascii3_special_chars);
+    // printf("Result with our function: %i\n", testfunc(num_in_ascii3));
+	// printf("Expected result: %i\n", atoi(num_in_ascii3));
+	assert(testfunc(num_in_ascii3) == atoi(num_in_ascii3));
+
+	// printf("\nTesting all kinds of whitespaces;\n\n");
+	// 
+	// printf("Our number in chars: \"%s\"\n", num_in_ascii4_special_chars);
+    // printf("Result with our function: %i\n", testfunc(num_in_ascii4));
+	// printf("Expected result: %i\n", atoi(num_in_ascii4));
+	assert(testfunc(num_in_ascii4) == atoi(num_in_ascii4));
+
+	// printf("\nTesting overflowing int for curiosity;\n\n");
+// 
+	// printf("Our number in chars: \"%s\"\n", num_in_ascii5_special_chars);
+    // printf("Result with our function: %i\n", testfunc(num_in_ascii5));
+	// printf("Expected result: undefined, so it can be anything\n");
+
+}
+
+void	test_calloc(void *(*testfunc)(size_t, size_t))
+{
+	int *ptr;
+	int *ptr2;
+	int ite;
+
+	ptr = malloc(400 * sizeof(int));
+	for (ite = 0; ite < 400; ite++)
+	{
+		ptr[ite] = ite;
+	}
+	free(ptr);
+
+	ptr = testfunc(400, sizeof(int));
+	ptr2 = calloc(400, sizeof(int));
+	assert(memcmp(ptr, ptr2, 400 * sizeof(int)) == 0);
+	free(ptr);
+	free(ptr2);
+
+	ptr = testfunc(0, 12);
+	ptr2 = testfunc(12, 0);
+	assert(ptr == NULL);
+	assert(ptr2 == NULL);
+	free(ptr);
+	free(ptr2);
+
+	ptr = testfunc(3, SIZE_MAX);
+	ptr2 = testfunc(SIZE_MAX, 400);
+	assert(ptr == NULL);
+	assert(ptr2 == NULL);
+	free(ptr);
+	free(ptr2);
+}
+
+void	test_strdup(char* (*testfunc)(char*))
+{
+	char src1[]= "hello, how are you doing? 42words forty-two; fifty+and+one";
+	char src2[]= "";
+	char *null_ptr = NULL; 
+	
+	// printf("Our original string is: %s\n", src1);
+	char *dup1 = testfunc(src1);
+	// printf("Our duplicated string is: %s\n", dup1);
+	assert(strcmp(src1, dup1) == 0);
+	free(dup1);
+
+	// printf("Our original string is: %s\n", src2);
+	char *dup2 = testfunc(src2);
+	// printf("Our duplicated string is: %s\n", dup2);
+	assert(strcmp(src2, dup2) == 0);
+	free(dup2);
+
+	// printf("Testing NULL pointer:\n");
+	char *dup3 = testfunc(null_ptr);
+	assert(dup3 == NULL);
+	// printf("NULL pointer working!\n");
+	free(dup3);
+}
+
+void	test_substr(char* (*testfunc)(const char*, unsigned int, size_t))
+{
+	char src1[] = "Hello";
+	char src2[]= "hello, how are you doing? 42words forty-two; fifty+and+one";
+	char src3[]= "";
+	char *null_ptr = NULL; 
+	
+	char *dup1 = testfunc(src1, 6, 5);
+	assert(strcmp(dup1, "") == 0);
+	free(dup1);
+	
+	dup1 = testfunc(src1, 1, SIZE_MAX);
+	assert(strcmp(dup1, "ello") == 0);
+	free(dup1);
+
+	dup1 = testfunc(src1, 6, 0);
+	assert(strcmp(dup1, "") == 0);
+	free(dup1);
+	
+	char *dup2 = testfunc(src2, 7, 3);
+	assert(strcmp(dup2, "how") == 0);
+	free(dup2);
+
+	dup2 = testfunc(src2 , 0, 58);
+	assert(strcmp(dup2, "hello, how are you doing? 42words forty-two; fifty+and+one") == 0);
+	free(dup2);
+
+	char *dup3 = testfunc(src3, 1, 1000000);
+	assert(strcmp(dup3, "") == 0);
+	free(dup3);
+
+	dup3 = testfunc(null_ptr, 0, 8);
+	assert(dup3 == NULL);
+	free(dup3);
+}
+
+void	test_strjoin(char *(*testfunc)(const char*, const char*))
+{
+	char *result;
+	char source[] = "abcdefghijklmnopqrstuvwxyzhhhhh";
+	char *str_test = strdup("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+	
+	result = testfunc(source, str_test);
+	// printf("string 1: %s\n", source);
+	// printf("string 2: %s\n", str_test);
+	// printf("%s\n", result);
+	assert(strcmp(result, "abcdefghijklmnopqrstuvwxyzhhhhhABCDEFGHIJKLMNOPQRSTUVWXYZ") == 0);
+
+	// printf("\nTesting that the string that's returned isn't the same memory address as the first two\n");
+	assert(result != source && result != str_test);
+	free(result);
+
+	result = testfunc("", str_test);
+	// printf("string 1: %s\n", "");
+	// printf("string 2: %s\n", str_test);
+	// printf("%s\n", result);
+	assert(strcmp(result, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") == 0);
+	free(result);
+
+	result = testfunc(source, "");
+	// printf("string 1: %s\n", source);
+	// printf("string 2: %s\n", "");
+	// printf("%s\n", result);
+	assert(strcmp(result, "abcdefghijklmnopqrstuvwxyzhhhhh") == 0);
+	free(result);
+
+	result = testfunc("", "");
+	// printf("string 1: %s\n", "");
+	// printf("string 2: %s\n", "");
+	// printf("%s\n", result);
+	assert(strcmp(result, "") == 0);
+	free(result);
+
+	free(str_test);
+}
+
+void	test_strtrim(char *(*test_ex)(const char *, const char *))
+{
+	char string[22] = "#Hello#/truc/6machin6";
+	char charset[5] = "#/6*";
+
+	char *trimmed;
+	trimmed = test_ex(string, charset);
+	printf("Our original string: %s\n", string);
+	printf("Our separators: %s\n", charset);
+	printf("Our string: \n%s\n", trimmed);
+	printf("Should be identical to: \n%s\n", "Hello#/truc/6machin");
+	assert(strcmp(trimmed, "Hello#/truc/6machin") == 0);
+	free(trimmed);
+
+	trimmed = test_ex(string, "");
+	printf("Our original string: %s\n", string);
+	printf("Our separators: %s\n", "");
+	printf("Our string: \n %s\n", trimmed);
+	printf("Should be identical to: \n%s\n", "#Hello#/truc/6machin6");
+	assert(strcmp(trimmed, "#Hello#/truc/6machin6") == 0);
+	free(trimmed);
+
+	trimmed = test_ex("", charset);
+	printf("Our original string: %s\n", "");
+	printf("Our separators: %s\n", charset);
+	printf("Our string: \n%s\n", trimmed);
+	printf("Should be identical to: \n%s\n", "");
+	assert(strcmp(trimmed, "") == 0);
+	free(trimmed);
+
+	trimmed = test_ex("##*#/66/6", charset);
+	printf("Our original string: %s\n", "##*#/66/6");
+	printf("Our separators: %s\n", charset);
+	printf("Our string: \n%s\n", trimmed);
+	printf("Should be identical to: \n%s\n", "");
+	assert(strcmp(trimmed, "") == 0);
+	free(trimmed);
+
+	trimmed = test_ex("Hiiiiiii!##*#/66/6", charset);
+	printf("Our original string: %s\n", "##*#/66/6");
+	printf("Our separators: %s\n", charset);
+	printf("Our string: \n%s\n", trimmed);
+	printf("Should be identical to: \n%s\n", "Hiiiiiii!");
+	assert(strcmp(trimmed, "Hiiiiiii!") == 0);
+	free(trimmed);
+
+	trimmed = test_ex("##*#/66/6Nooooooo!", charset);
+	printf("Our original string: %s\n", "##*#/66/6");
+	printf("Our separators: %s\n", charset);
+	printf("Our string: \n%s\n", trimmed);
+	printf("Should be identical to: \n%s\n", "Nooooooo!");
+	assert(strcmp(trimmed, "Nooooooo!") == 0);
+	free(trimmed);
+
+	trimmed = test_ex("Sorry, what's going on?", charset);
+	printf("Our original string: %s\n", "Sorry, what's going on?");
+	printf("Our separators: %s\n", charset);
+	printf("Our string: \n%s\n", trimmed);
+	printf("Should be identical to: \n%s\n", "Sorry, what's going on?");
+	assert(strcmp(trimmed, "Sorry, what's going on?") == 0);
+	free(trimmed);
 }
 
 int	main(void)
@@ -1027,4 +1289,27 @@ int	main(void)
 	test_strnstr(ft_strnstr);
 	printf("...\nTests ft_strnstr passed!\n\n\n");
 
+	printf("Testing ft_atoi:\n");
+	test_atoi(ft_atoi);
+	printf("...\nTests ft_atoi Passed!\n\n\n");
+
+	printf("Testing ft_calloc:\n");
+	test_calloc(ft_calloc);
+	printf("...\nTests ft_calloc Passed!\n\n\n");
+
+	printf("Testing ft_strdup:\n");
+	test_strdup(ft_strdup);
+	printf("...\nTests ft_strdup Passed!\n\n\n");
+
+	printf("Testing ft_substr:\n");
+	test_substr(ft_substr);
+	printf("...\nTests ft_substr Passed!\n\n\n");
+
+	printf("Testing ft_strjoin:\n");
+	test_strjoin(ft_strjoin);
+	printf("...\nTests ft_strjoin Passed!\n\n\n");
+
+	printf("Testing ft_strtrim:\n");
+	test_strtrim(ft_strtrim);
+	printf("...\nTests ft_strtrim Passed!\n\n\n");
 }
