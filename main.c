@@ -1164,6 +1164,116 @@ void	test_strtrim(char *(*test_ex)(const char *, const char *))
 	free(trimmed);
 }
 
+// void	test_split(char **(*test_ex)(const char *, char))
+// {
+// 	char string[22] = "#Hello#/truc/6machin6";
+// 	char separator = '#';
+// 	char **trimmed;
+
+// 	trimmed = test_ex(string, separator);
+// 	printf("Our original string: %s\n", string);
+// 	printf("Our separators: %c\n", separator);
+// 	printf("Our string: \n%s\n", trimmed);
+// 	printf("Should be identical to: \n%s\n", "Hello#/truc/6machin");
+// 	assert(strcmp(trimmed, "Hello#/truc/6machin") == 0);
+// 	free(trimmed);
+
+// 	trimmed = test_ex(string, "");
+// 	printf("Our original string: %s\n", string);
+// 	printf("Our separators: %c\n", "");
+// 	printf("Our string: \n %s\n", trimmed);
+// 	printf("Should be identical to: \n%s\n", "#Hello#/truc/6machin6");
+// 	assert(strcmp(trimmed, "#Hello#/truc/6machin6") == 0);
+// 	free(trimmed);
+
+// 	trimmed = test_ex("", separator);
+// 	printf("Our original string: %s\n", "");
+// 	printf("Our separators: %c\n", separator);
+// 	printf("Our string: \n%s\n", trimmed);
+// 	printf("Should be identical to: \n%s\n", "");
+// 	assert(strcmp(trimmed, "") == 0);
+// 	free(trimmed);
+
+// 	trimmed = test_ex("##*#/66/6", separator);
+// 	printf("Our original string: %s\n", "##*#/66/6");
+// 	printf("Our separators: %c\n", separator);
+// 	printf("Our string: \n%s\n", trimmed);
+// 	printf("Should be identical to: \n%s\n", "");
+// 	assert(strcmp(trimmed, "") == 0);
+// 	free(trimmed);
+
+// 	trimmed = test_ex("Hiiiiiii!##*#/66/6", separator);
+// 	printf("Our original string: %s\n", "##*#/66/6");
+// 	printf("Our separators: %c\n", separator);
+// 	printf("Our string: \n%s\n", trimmed);
+// 	printf("Should be identical to: \n%s\n", "Hiiiiiii!");
+// 	assert(strcmp(trimmed, "Hiiiiiii!") == 0);
+// 	free(trimmed);
+
+// 	trimmed = test_ex("##*#/66/6Nooooooo!", separator);
+// 	printf("Our original string: %s\n", "##*#/66/6");
+// 	printf("Our separators: %c\n", separator);
+// 	printf("Our string: \n%s\n", trimmed);
+// 	printf("Should be identical to: \n%s\n", "Nooooooo!");
+// 	assert(strcmp(trimmed, "Nooooooo!") == 0);
+// 	free(trimmed);
+
+// 	trimmed = test_ex("Sorry, what's going on?", separator);
+// 	printf("Our original string: %s\n", "Sorry, what's going on?");
+// 	printf("Our separators: %c\n", separator);
+// 	printf("Our string: \n%s\n", trimmed);
+// 	printf("Should be identical to: \n%s\n", "Sorry, what's going on?");
+// 	assert(strcmp(trimmed, "Sorry, what's going on?") == 0);
+// 	free(trimmed);
+// }
+
+void	test_itoa(char *(*testfunc)(int))
+{
+	// printf("test: %s\n", testfunc(0));
+	assert(strcmp(testfunc(0), "0") == 0);
+	assert(strcmp(testfunc(9), "9") == 0);
+	assert(strcmp(testfunc(-9), "-9") == 0);
+	assert(strcmp(testfunc(12345), "12345") == 0);
+	assert(strcmp(testfunc(2147483647), "2147483647") == 0);
+	assert(strcmp(testfunc(-2147483648), "-2147483648") == 0);
+	// printf("test: %s\n", testfunc(-2147483648));
+	assert(strcmp(testfunc(10), "10") == 0);
+	assert(strcmp(testfunc(100), "100") == 0);
+	assert(strcmp(testfunc(1000), "1000") == 0);
+	// printf("test: %s\n", testfunc(1000));
+	assert(strcmp(testfunc(-99), "-99") == 0);
+	assert(strcmp(testfunc(-999), "-999") == 0);
+	assert(strcmp(testfunc(-9999), "-9999") == 0);
+	// printf("test: %s\n", testfunc(-9999));
+
+}
+
+void	test_putchar_fd(void (*testfunc)(char, int))
+{
+	char path[] = "./putchar_fd_test_XXXXXX"
+	char buff[64];
+	
+
+	for 
+	// printf("test: %s\n", testfunc(0));
+	assert(strcmp(testfunc(0), "0") == 0);
+	assert(strcmp(testfunc(9), "9") == 0);
+	assert(strcmp(testfunc(-9), "-9") == 0);
+	assert(strcmp(testfunc(12345), "12345") == 0);
+	assert(strcmp(testfunc(2147483647), "2147483647") == 0);
+	assert(strcmp(testfunc(-2147483648), "-2147483648") == 0);
+	// printf("test: %s\n", testfunc(-2147483648));
+	assert(strcmp(testfunc(10), "10") == 0);
+	assert(strcmp(testfunc(100), "100") == 0);
+	assert(strcmp(testfunc(1000), "1000") == 0);
+	// printf("test: %s\n", testfunc(1000));
+	assert(strcmp(testfunc(-99), "-99") == 0);
+	assert(strcmp(testfunc(-999), "-999") == 0);
+	assert(strcmp(testfunc(-9999), "-9999") == 0);
+	// printf("test: %s\n", testfunc(-9999));
+
+}
+
 int	main(void)
 {
 	printf("Testing ft_isalpha:\n");
@@ -1206,7 +1316,8 @@ int	main(void)
 	assert((bool)ft_isprint(13) == (bool)isprint(13));
 	assert((bool)ft_isprint(31) == (bool)isprint(31));
 	assert((bool)ft_isprint(32) == (bool)isprint(32));
-	assert((bool)ft_isprint(256) == (bool)isprint(256));
+	// Removing this one because it's undefined behavior
+	// assert((bool)ft_isprint(256) == (bool)isprint(256));
 	assert((bool)ft_isprint(-1) == (bool)isprint(-1));
 	assert((bool)ft_isprint(127) == (bool)isprint(127));
 	assert((bool)ft_isprint(128) == (bool)isprint(128));
@@ -1312,4 +1423,18 @@ int	main(void)
 	printf("Testing ft_strtrim:\n");
 	test_strtrim(ft_strtrim);
 	printf("...\nTests ft_strtrim Passed!\n\n\n");
+
+	// printf("Testing ft_split:\n");
+	// test_split(ft_split);
+	// printf("...\nTests ft_split Passed!\n\n\n");
+
+	printf("Testing ft_itoa:\n");
+	test_itoa(ft_itoa);
+	printf("...\nTests ft_itoa Passed!\n\n\n");
+
+	printf("Testing ft_putchar_fd:\n");
+	test_putchar_fd(ft_putchar_fd);
+	printf("...\nTests ft_putchar_fd Passed!\n\n\n");
+
+
 }
