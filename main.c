@@ -1250,28 +1250,108 @@ void	test_itoa(char *(*testfunc)(int))
 
 void	test_putchar_fd(void (*testfunc)(char, int))
 {
-	char path[] = "./putchar_fd_test_XXXXXX"
-	char buff[64];
-	
+	char path[] = "./putchar_fd_test_XXXXXX";
+	char buffer[256];
+	int uchar;
+	int fd;
+	ssize_t value_returned_by_read;
 
-	for 
-	// printf("test: %s\n", testfunc(0));
-	assert(strcmp(testfunc(0), "0") == 0);
-	assert(strcmp(testfunc(9), "9") == 0);
-	assert(strcmp(testfunc(-9), "-9") == 0);
-	assert(strcmp(testfunc(12345), "12345") == 0);
-	assert(strcmp(testfunc(2147483647), "2147483647") == 0);
-	assert(strcmp(testfunc(-2147483648), "-2147483648") == 0);
-	// printf("test: %s\n", testfunc(-2147483648));
-	assert(strcmp(testfunc(10), "10") == 0);
-	assert(strcmp(testfunc(100), "100") == 0);
-	assert(strcmp(testfunc(1000), "1000") == 0);
-	// printf("test: %s\n", testfunc(1000));
-	assert(strcmp(testfunc(-99), "-99") == 0);
-	assert(strcmp(testfunc(-999), "-999") == 0);
-	assert(strcmp(testfunc(-9999), "-9999") == 0);
-	// printf("test: %s\n", testfunc(-9999));
+	// Testing writing every unsigned char value into my file.
+	uchar = 0;
+	fd = mkstemp(path);
+	while (uchar <= 255)
+	{
+		testfunc((char)uchar, fd);
+		uchar++;
+	}
+	lseek(fd, 0, SEEK_SET);
+	value_returned_by_read = read(fd, buffer, sizeof(buffer));
 
+	if (value_returned_by_read != 256)
+		printf("Something went wrong with the amount of bytes read\n");
+	uchar = 0;
+	while (uchar <= 255)
+	{
+		// printf("Our char number %hhu in our file: %c\n", uchar, buffer[uchar]);
+		if (buffer[uchar] != (char)uchar)
+			printf("Something went wrong with our char number %hhu in our file: %c\n", uchar, buffer[uchar]);
+		uchar++;
+	}
+
+	// Testing just writing a few characters at the start of my file, and seeing if the rest is still in there.
+	lseek(fd, 0, SEEK_SET);
+	testfunc('4', fd);
+	testfunc('2', fd);
+	testfunc('\n', fd);
+	testfunc('\0', fd);
+	testfunc('!', fd);
+
+	lseek(fd, 0, SEEK_SET);
+	value_returned_by_read = read(fd, buffer, 6);
+	assert(value_returned_by_read == 6);
+	assert(memcmp(buffer, "42\n\0!\005", 6) == 0);
+
+    close(fd);
+    unlink(path);
+}
+
+void	test_putstr_fd(void (*testfunc)(char *, int), char *input, char *expected, size_t expected_len)
+{
+	char path[] = "./putstr_fd_test_XXXXXX";
+	char buffer[256];
+	int fd;
+	ssize_t value_returned_by_read;
+
+	fd = mkstemp(path);
+	testfunc(input, fd);
+
+	lseek(fd, 0, SEEK_SET);
+	value_returned_by_read = read(fd, buffer, expected_len);
+
+	if (value_returned_by_read != (ssize_t)expected_len)
+	{
+		printf("Something went wrong with the amount of bytes read\n");
+		assert(value_returned_by_read == (ssize_t)expected_len);
+	}
+	if (memcmp(buffer, expected, expected_len) != 0)
+	{
+		printf("Something went wrong with the string that got written!\n");
+		assert(memcmp(buffer, expected, expected_len) == 0);
+	}
+
+    close(fd);
+    unlink(path);
+}
+
+void	test_putnbr_fd(void (*testfunc)(char *, int), int num)
+{
+	char path[] = "./putnbr_fd_test_XXXXXX";
+	char expected[16];
+	char buffer[32];
+	int fd;
+	int value_returned_by_snprintf;
+	ssize_t value_returned_by_read;
+
+	value_returned_by_snprintf = snprintf(expected, sizeof(expected), "%d", num);
+
+	fd = mkstemp(path);
+	testfunc(num, fd);
+	lseek(fd, 0, SEEK_SET);
+	value_returned_by_read = read(fd, buffer, sizeof(buffer));
+
+	if (value_returned_by_read != value_returned_by_snprintf)
+	{
+		printf("Something went wrong with the amount of bytes read\n");
+		assert(value_returned_by_read == value_returned_by_snprintf);
+	}
+	if (memcmp(buffer, expected, value_returned_by_snprintf) != 0)
+	{
+		printf("Something went wrong with the string that got written!\n");
+		assert(memcmp(buffer, expected, value_returned_by_snprintf) == 0);
+	}
+
+    close(fd);
+    unlink(path);
 }
 
 int	main(void)
@@ -1436,5 +1516,41 @@ int	main(void)
 	test_putchar_fd(ft_putchar_fd);
 	printf("...\nTests ft_putchar_fd Passed!\n\n\n");
 
+	printf("Testing ft_putstr_fd:\n");
+	test_putstr_fd(ft_putstr_fd, "Hello, World!", "Hello, World!", strlen("Hello, World!"));
+	test_putstr_fd(ft_putstr_fd, "", "", strlen(""));
+	test_putstr_fd(ft_putstr_fd, "1", "1", strlen("1"));
+	test_putstr_fd(ft_putstr_fd, "thing\n\t machin\t", "thing\n\t machin\t", strlen("thing\n\t machin\t"));
+	test_putstr_fd(ft_putstr_fd, "abc\0def", "abc", strlen("abc\0def"));
+	printf("...\nTests ft_putstr_fd Passed!\n\n\n");
 
+	printf("Testing ft_putendl_fd:\n");
+	test_putstr_fd(ft_putendl_fd, "Hello, World!", "Hello, World!\n", strlen("Hello, World!\n"));
+	test_putstr_fd(ft_putendl_fd, "", "\n", strlen("\n"));
+	test_putstr_fd(ft_putendl_fd, "1", "1\n", strlen("1\n"));
+	test_putstr_fd(ft_putendl_fd, "thing\n\t machin\t\n", "thing\n\t machin\t\n\n", strlen("thing\n\t machin\t\n\n"));
+	test_putstr_fd(ft_putendl_fd, "abc\0def", "abc\n", strlen("abc\n"));
+	printf("...\nTests ft_putendl_fd Passed!\n\n\n");
+
+	printf("Testing ft_putnbr_fd:\n");
+	test_putnbr_fd(ft_putnbr_fd, 0);
+	test_putnbr_fd(ft_putnbr_fd, 1);
+	test_putnbr_fd(ft_putnbr_fd, -1);
+	test_putnbr_fd(ft_putnbr_fd, 9);
+	test_putnbr_fd(ft_putnbr_fd, -9);
+	test_putnbr_fd(ft_putnbr_fd, 99);
+	test_putnbr_fd(ft_putnbr_fd, -99);
+	test_putnbr_fd(ft_putnbr_fd, 999);
+	test_putnbr_fd(ft_putnbr_fd, -999);
+	test_putnbr_fd(ft_putnbr_fd, 999999999);
+	test_putnbr_fd(ft_putnbr_fd, -999999999);
+	test_putnbr_fd(ft_putnbr_fd, 100);
+	test_putnbr_fd(ft_putnbr_fd, -100);
+	test_putnbr_fd(ft_putnbr_fd, 1000);
+	test_putnbr_fd(ft_putnbr_fd, -1000);
+	test_putnbr_fd(ft_putnbr_fd, 10000000);
+	test_putnbr_fd(ft_putnbr_fd, -10000000);
+	test_putnbr_fd(ft_putnbr_fd, INT_MAX);
+	test_putnbr_fd(ft_putnbr_fd, INT_MIN);
+	printf("...\nTests ft_putnbr_fd Passed!\n\n\n");
 }
