@@ -4,15 +4,13 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "libft.h"
+#include <limits.h>
 #include <bsd/string.h>
+#include "libft.h"
 
-// struct TestStruct {
-//     long	num;
-// 	char	c;
-//     char	*str;
-//     bool	true_or_false;
-// };
+
+/* Helper Functions -----------------------------------------------------------------------------------------*/
+
 
 void print_with_nulls(const char *buf, size_t total_size)
 {
@@ -29,6 +27,103 @@ void print_with_nulls(const char *buf, size_t total_size)
 	}
 	printf("\n");
 }
+
+char ft_toupper_even(unsigned int pos, char c)
+{
+	if (pos % 2 == 0)
+	{
+		if ((c >= 97) && (c <= 122))
+		{
+			c = c - 32;
+		}
+	}
+	return (c);
+}
+
+void ft_toupper_even_pointer(unsigned int pos, char *c)
+{
+	if (pos % 2 == 0)
+	{
+		if ((*c >= 97) && (*c <= 122))
+		{
+			*c = *c - 32;
+		}
+	}
+}
+
+/* pass as argument Content is a char* */
+char *str_to_str(void *content)
+{
+    return ((char *)content);
+}
+
+/* pass as argument if content is an int */
+char *int_to_str(void *content)
+{
+    static char buf[12];
+    int         n;
+    long        l;
+    int         i;
+
+    n = *(int *)content;
+    l = n;
+    if (l < 0)
+        l = -l;
+    i = 11;
+    buf[i] = '\0';
+    if (l == 0)
+        buf[--i] = '0';
+    while (l > 0)
+    {
+        buf[--i] = '0' + (l % 10);
+        l /= 10;
+    }
+    if (n < 0)
+        buf[--i] = '-';
+    return (&buf[i]);
+}
+
+static void print_content(void *content, char *(*to_str)(void *))
+{
+    char *s;
+
+    s = NULL;
+    if (content && to_str)
+        s = to_str(content);
+    ft_putstr_fd("[ ", 1);
+    if (s)
+        ft_putstr_fd(s, 1);
+    else
+        ft_putstr_fd("(null)", 1);
+    ft_putstr_fd(" ]", 1);
+}
+
+void ft_lstprint(t_list *lst, char *(*to_str)(void *))
+{
+    while (lst)
+    {
+        print_content(lst->content, to_str);
+        ft_putstr_fd(" -> ", 1);
+        lst = lst->next;
+    }
+    ft_putendl_fd("NULL", 1);
+}
+
+static void free_list(t_list *l)
+{
+    t_list *next;
+
+    while (l)
+    {
+        next = l->next;
+        free(l);
+        l = next;
+    }
+}
+
+
+/* Start of actual Tests -----------------------------------------------------------------------------------------*/
+
 
 void	test_strlen(size_t (*testfunc)(const char*))
 {
@@ -1101,131 +1196,154 @@ void	test_strjoin(char *(*testfunc)(const char*, const char*))
 	free(str_test);
 }
 
-void	test_strtrim(char *(*test_ex)(const char *, const char *))
+void	test_strtrim(char *(*tesftunc)(const char *, const char *))
 {
-	char string[22] = "#Hello#/truc/6machin6";
-	char charset[5] = "#/6*";
+	char string[] = "#Hello#/truc/6machin6";
+	char charset[] = "#/6*";
 
 	char *trimmed;
-	trimmed = test_ex(string, charset);
-	printf("Our original string: %s\n", string);
-	printf("Our separators: %s\n", charset);
-	printf("Our string: \n%s\n", trimmed);
-	printf("Should be identical to: \n%s\n", "Hello#/truc/6machin");
+	trimmed = tesftunc(string, charset);
+	// printf("Our original string: %s\n", string);
+	// printf("Our separators: %s\n", charset);
+	// printf("Our string: \n%s\n", trimmed);
+	// printf("Should be identical to: \n%s\n", "Hello#/truc/6machin");
 	assert(strcmp(trimmed, "Hello#/truc/6machin") == 0);
 	free(trimmed);
 
-	trimmed = test_ex(string, "");
-	printf("Our original string: %s\n", string);
-	printf("Our separators: %s\n", "");
-	printf("Our string: \n %s\n", trimmed);
-	printf("Should be identical to: \n%s\n", "#Hello#/truc/6machin6");
+	trimmed = tesftunc(string, "");
+	// printf("Our original string: %s\n", string);
+	// printf("Our separators: %s\n", "");
+	// printf("Our string: \n %s\n", trimmed);
+	// printf("Should be identical to: \n%s\n", "#Hello#/truc/6machin6");
 	assert(strcmp(trimmed, "#Hello#/truc/6machin6") == 0);
 	free(trimmed);
 
-	trimmed = test_ex("", charset);
-	printf("Our original string: %s\n", "");
-	printf("Our separators: %s\n", charset);
-	printf("Our string: \n%s\n", trimmed);
-	printf("Should be identical to: \n%s\n", "");
+	trimmed = tesftunc("", charset);
+	// printf("Our original string: %s\n", "");
+	// printf("Our separators: %s\n", charset);
+	// printf("Our string: \n%s\n", trimmed);
+	// printf("Should be identical to: \n%s\n", "");
 	assert(strcmp(trimmed, "") == 0);
 	free(trimmed);
 
-	trimmed = test_ex("##*#/66/6", charset);
-	printf("Our original string: %s\n", "##*#/66/6");
-	printf("Our separators: %s\n", charset);
-	printf("Our string: \n%s\n", trimmed);
-	printf("Should be identical to: \n%s\n", "");
+	trimmed = tesftunc("##*#/66/6", charset);
+	// printf("Our original string: %s\n", "##*#/66/6");
+	// printf("Our separators: %s\n", charset);
+	// printf("Our string: \n%s\n", trimmed);
+	// printf("Should be identical to: \n%s\n", "");
 	assert(strcmp(trimmed, "") == 0);
 	free(trimmed);
 
-	trimmed = test_ex("Hiiiiiii!##*#/66/6", charset);
-	printf("Our original string: %s\n", "##*#/66/6");
-	printf("Our separators: %s\n", charset);
-	printf("Our string: \n%s\n", trimmed);
-	printf("Should be identical to: \n%s\n", "Hiiiiiii!");
+	trimmed = tesftunc("Hiiiiiii!##*#/66/6", charset);
+	// printf("Our original string: %s\n", "##*#/66/6");
+	// printf("Our separators: %s\n", charset);
+	// printf("Our string: \n%s\n", trimmed);
+	// printf("Should be identical to: \n%s\n", "Hiiiiiii!");
 	assert(strcmp(trimmed, "Hiiiiiii!") == 0);
 	free(trimmed);
 
-	trimmed = test_ex("##*#/66/6Nooooooo!", charset);
-	printf("Our original string: %s\n", "##*#/66/6");
-	printf("Our separators: %s\n", charset);
-	printf("Our string: \n%s\n", trimmed);
-	printf("Should be identical to: \n%s\n", "Nooooooo!");
+	trimmed = tesftunc("##*#/66/6Nooooooo!", charset);
+	// printf("Our original string: %s\n", "##*#/66/6");
+	// printf("Our separators: %s\n", charset);
+	// printf("Our string: \n%s\n", trimmed);
+	// printf("Should be identical to: \n%s\n", "Nooooooo!");
 	assert(strcmp(trimmed, "Nooooooo!") == 0);
 	free(trimmed);
 
-	trimmed = test_ex("Sorry, what's going on?", charset);
-	printf("Our original string: %s\n", "Sorry, what's going on?");
-	printf("Our separators: %s\n", charset);
-	printf("Our string: \n%s\n", trimmed);
-	printf("Should be identical to: \n%s\n", "Sorry, what's going on?");
+	trimmed = tesftunc("Sorry, what's going on?", charset);
+	// printf("Our original string: %s\n", "Sorry, what's going on?");
+	// printf("Our separators: %s\n", charset);
+	// printf("Our string: \n%s\n", trimmed);
+	// printf("Should be identical to: \n%s\n", "Sorry, what's going on?");
 	assert(strcmp(trimmed, "Sorry, what's going on?") == 0);
 	free(trimmed);
 }
 
-// void	test_split(char **(*test_ex)(const char *, char))
-// {
-// 	char string[22] = "#Hello#/truc/6machin6";
-// 	char separator = '#';
-// 	char **trimmed;
+void	test_split(char **(*tesftunc)(const char *, char))
+{
+	char string[] = "#Hello#/truc/6machin6";
+	char string2[] = "#Hello#      ";
+	char string3[] = "ooooooooooooooo";
+	char string4[] = "#Hello#/truc/6machin6";
+	char string5[] = "";
 
-// 	trimmed = test_ex(string, separator);
-// 	printf("Our original string: %s\n", string);
-// 	printf("Our separators: %c\n", separator);
-// 	printf("Our string: \n%s\n", trimmed);
-// 	printf("Should be identical to: \n%s\n", "Hello#/truc/6machin");
-// 	assert(strcmp(trimmed, "Hello#/truc/6machin") == 0);
-// 	free(trimmed);
+	int ite = 0;
+	char **split;
+	char **array_of_arrays = malloc(8 * 4);
+	array_of_arrays[0] = "#Hello#";
+	array_of_arrays[1] = "truc";
+	array_of_arrays[2] = "6machin6";
+	array_of_arrays[3] = "Hello";
+	split = tesftunc(string, '/');
+	// printf("Our original string: %s\n", string);
+	// printf("Our separator: %c\n", '/');
+	while (split[ite])
+	{
+		// printf("Our string: \n%s\n", split[ite]);
+		// printf("Should be identical to: \n%s\n", array_of_arrays[ite]);
+		assert(strcmp(array_of_arrays[ite], split[ite]) == 0);
+		free(split[ite]);
+		ite++;
+	}
+	free(split);
 
-// 	trimmed = test_ex(string, "");
-// 	printf("Our original string: %s\n", string);
-// 	printf("Our separators: %c\n", "");
-// 	printf("Our string: \n %s\n", trimmed);
-// 	printf("Should be identical to: \n%s\n", "#Hello#/truc/6machin6");
-// 	assert(strcmp(trimmed, "#Hello#/truc/6machin6") == 0);
-// 	free(trimmed);
+	ite = 0;
+	split = tesftunc(string2, ' ');
+	// printf("Our original string: %s\n", string2);
+	// printf("Our separator: %s\n", "a space");
+	while (split[ite])
+	{
+		// printf("Our string: \n%s\n", split[ite]);
+		// printf("Should be identical to: \n%s\n", array_of_arrays[ite]);
+		assert(strcmp(array_of_arrays[ite], split[ite]) == 0);
+		free(split[ite]);
+		ite++;
+	}
+	free(split);
 
-// 	trimmed = test_ex("", separator);
-// 	printf("Our original string: %s\n", "");
-// 	printf("Our separators: %c\n", separator);
-// 	printf("Our string: \n%s\n", trimmed);
-// 	printf("Should be identical to: \n%s\n", "");
-// 	assert(strcmp(trimmed, "") == 0);
-// 	free(trimmed);
+	split = tesftunc(string3, 'o');
+	// printf("\nOur original string: %s\n", string3);
+	// printf("Our separator: %c\n", 'o');
+	assert(split[ite] == NULL);
+	free(split[ite]);
+	free(split);
 
-// 	trimmed = test_ex("##*#/66/6", separator);
-// 	printf("Our original string: %s\n", "##*#/66/6");
-// 	printf("Our separators: %c\n", separator);
-// 	printf("Our string: \n%s\n", trimmed);
-// 	printf("Should be identical to: \n%s\n", "");
-// 	assert(strcmp(trimmed, "") == 0);
-// 	free(trimmed);
+	ite = 0;
+	// printf("Testing if our delimitor is \\0:\n");
+	// printf("\nOur original string: %s\n", string4);
+	// printf("Our separator: %c\n", '\0');
+	split = tesftunc(string4, '\0');
+	while (split[ite])
+	{
+		// printf("Our string4: \n%s\n", split[ite]);
+		// printf("Should be identical to: \n%s\n\n", string4);
 
-// 	trimmed = test_ex("Hiiiiiii!##*#/66/6", separator);
-// 	printf("Our original string: %s\n", "##*#/66/6");
-// 	printf("Our separators: %c\n", separator);
-// 	printf("Our string: \n%s\n", trimmed);
-// 	printf("Should be identical to: \n%s\n", "Hiiiiiii!");
-// 	assert(strcmp(trimmed, "Hiiiiiii!") == 0);
-// 	free(trimmed);
+		assert(strcmp(string4, split[ite]) == 0);
+		free(split[ite]);
 
-// 	trimmed = test_ex("##*#/66/6Nooooooo!", separator);
-// 	printf("Our original string: %s\n", "##*#/66/6");
-// 	printf("Our separators: %c\n", separator);
-// 	printf("Our string: \n%s\n", trimmed);
-// 	printf("Should be identical to: \n%s\n", "Nooooooo!");
-// 	assert(strcmp(trimmed, "Nooooooo!") == 0);
-// 	free(trimmed);
+		ite++;
+	}
+	free(split);
 
-// 	trimmed = test_ex("Sorry, what's going on?", separator);
-// 	printf("Our original string: %s\n", "Sorry, what's going on?");
-// 	printf("Our separators: %c\n", separator);
-// 	printf("Our string: \n%s\n", trimmed);
-// 	printf("Should be identical to: \n%s\n", "Sorry, what's going on?");
-// 	assert(strcmp(trimmed, "Sorry, what's going on?") == 0);
-// 	free(trimmed);
-// }
+	// printf("Testing if our string is empty:\n");
+	// printf("\nOur original string: %s\n", string5);
+	// printf("Our separator: %c\n", 'o');
+	split = tesftunc(string5, 'o');
+	assert(split[0] == NULL);
+	free(split[0]);
+	free(split);
+
+	split = tesftunc(string, ' ');
+	// printf("\n\nTesting if our separators are not in the string:\n");
+	// printf("\nOur original string: %s\n", string2);
+	// printf("Our string: \n%s\n", split[0]);
+	// printf("Should be identical to: \n%s\n", string);
+	assert(strcmp(string, split[0]) == 0);
+	free(split[0]);
+
+	free(split);
+	free(array_of_arrays);
+}
 
 void	test_itoa(char *(*testfunc)(int))
 {
@@ -1245,6 +1363,55 @@ void	test_itoa(char *(*testfunc)(int))
 	assert(strcmp(testfunc(-999), "-999") == 0);
 	assert(strcmp(testfunc(-9999), "-9999") == 0);
 	// printf("test: %s\n", testfunc(-9999));
+
+}
+
+void	test_strmapi(char *(*testfunc)(const char*, char (*f)(unsigned int, char)))
+{
+	char *str_mapi;
+
+	str_mapi = testfunc("Hello, World!", ft_toupper_even);
+	assert(strcmp(str_mapi, "HeLlO, WOrLd!") == 0);
+	free(str_mapi);
+
+	str_mapi = testfunc("", ft_toupper_even);
+	assert(memcmp(str_mapi, "", 1) == 0);
+	free(str_mapi);
+
+	str_mapi = testfunc("Hello, World!", NULL);
+	assert(str_mapi == NULL);
+	free(str_mapi);
+
+	str_mapi = testfunc(NULL, ft_toupper_even);
+	assert(str_mapi == NULL);
+	free(str_mapi);
+}
+
+void	test_striteri(void (*testfunc)(char*, void (*f)(unsigned int, char *)))
+{
+	char *str_iteri;
+	str_iteri = strdup("Hello, World!");
+	char *str_iteri2;
+	str_iteri2 = strdup("");
+	char *str_iteri3;
+	str_iteri3 = strdup("Hello, World!");
+	char *str_iteri4;
+	str_iteri4 = NULL;
+
+	testfunc(str_iteri, ft_toupper_even_pointer);
+	assert(strcmp(str_iteri, "HeLlO, WOrLd!") == 0);
+
+	testfunc(str_iteri, ft_toupper_even_pointer);
+	assert(memcmp(str_iteri2, "", 1) == 0);
+
+	testfunc(str_iteri3, NULL);
+
+	testfunc(str_iteri4, ft_toupper_even_pointer);
+	assert(str_iteri4 == NULL);
+
+	free(str_iteri);
+	free(str_iteri2);
+	free(str_iteri3);
 
 }
 
@@ -1323,7 +1490,7 @@ void	test_putstr_fd(void (*testfunc)(char *, int), char *input, char *expected, 
     unlink(path);
 }
 
-void	test_putnbr_fd(void (*testfunc)(char *, int), int num)
+void	test_putnbr_fd(void (*testfunc)(int, int), int num)
 {
 	char path[] = "./putnbr_fd_test_XXXXXX";
 	char expected[16];
@@ -1341,6 +1508,7 @@ void	test_putnbr_fd(void (*testfunc)(char *, int), int num)
 
 	if (value_returned_by_read != value_returned_by_snprintf)
 	{
+		printf("value_returned_by_read: %zu value_returned_by_snprintf: %i\n", value_returned_by_read, value_returned_by_snprintf);
 		printf("Something went wrong with the amount of bytes read\n");
 		assert(value_returned_by_read == value_returned_by_snprintf);
 	}
@@ -1352,6 +1520,140 @@ void	test_putnbr_fd(void (*testfunc)(char *, int), int num)
 
     close(fd);
     unlink(path);
+}
+
+void	test_ft_lstnew(t_list *(*testfunc)(void *))
+{
+	t_list	*s_linked_list;
+	int		*current_content;
+	int		index;
+
+	current_content = malloc(sizeof(*current_content));
+	if (!current_content)
+		return ;
+	// printf("\nPtr: %p\n", current_content);
+
+	index = 0;
+	*current_content = index;
+	printf("\nPointer to our content: %p\n\n", current_content);
+
+    s_linked_list = testfunc(current_content);
+    printf("The returned structure:\n");
+
+	int pos = 0;
+	while (pos < 1)
+	{
+		printf("Content: %d\n", *((int *)(s_linked_list[pos].content)));
+		printf("Position in linked list: %p\n", s_linked_list[pos].content);
+		printf("Valeur pointer vers la prochaine node: %p\n", s_linked_list[pos].next);
+		assert(s_linked_list[pos].content == current_content);
+		assert(*((int *)(s_linked_list[pos].content)) == 0);
+		assert(s_linked_list[pos].next == NULL);
+
+		free(s_linked_list[pos].content);
+		pos++;
+	}
+	free(s_linked_list);
+}
+
+void	test_ft_lstadd_front(void (*testfunc)(t_list **, t_list *))
+{
+	t_list	*s_linked_list_node1;
+	t_list	*s_linked_list_node2;
+	t_list	*s_linked_list_node3;
+	t_list	*s_linked_list_node4;
+	t_list	*s_linked_list_node5;
+	t_list	*s_linked_list_node_tmp;
+	t_list	*head;
+
+
+    s_linked_list_node1 = ft_lstnew("1");
+	head = s_linked_list_node1;
+	s_linked_list_node2 = ft_lstnew("2");
+
+
+	/* Test with list with only one node */
+    testfunc(&head, s_linked_list_node2);
+	assert(head == s_linked_list_node2);
+	assert(s_linked_list_node2->next == s_linked_list_node1);
+	assert(s_linked_list_node1->next == NULL);
+    printf("\nThe returned structure:\n");
+	ft_lstprint(head, str_to_str);
+	free_list(head);
+
+	/* Test empty list */
+	s_linked_list_node1 = ft_lstnew("1");
+	head = NULL;
+
+    testfunc(&head, s_linked_list_node1);
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->next == NULL);
+    printf("\nThe returned structure:\n");
+	ft_lstprint(head, str_to_str);
+	free_list(head);
+
+	
+	
+	/* Test with a longer list */
+    s_linked_list_node1 = ft_lstnew("1");
+	s_linked_list_node2 = ft_lstnew("2");
+	s_linked_list_node3 = ft_lstnew("3");
+	s_linked_list_node4 = ft_lstnew("4");
+	s_linked_list_node5 = ft_lstnew("5");
+
+	head = s_linked_list_node1;
+	s_linked_list_node1->next = s_linked_list_node2; 
+	s_linked_list_node2->next = s_linked_list_node3; 
+	s_linked_list_node3->next = s_linked_list_node4; 
+
+	testfunc(&head, s_linked_list_node5);
+	assert(head == s_linked_list_node5);
+	assert(s_linked_list_node5->next == s_linked_list_node1);
+	assert(s_linked_list_node1->next == s_linked_list_node2);
+	assert(s_linked_list_node2->next == s_linked_list_node3);
+	assert(s_linked_list_node3->next == s_linked_list_node4);
+	assert(s_linked_list_node4->next == NULL);
+    printf("\nThe returned structure:\n");
+	ft_lstprint(head, str_to_str);
+	free_list(head);
+
+	/*Testing with calling the function multiple times in a row*/
+	int num_array[3] = {1, 2, 3};
+	head = NULL;
+
+	testfunc(&head, ft_lstnew(&num_array[0]));
+	testfunc(&head, ft_lstnew(&num_array[1]));
+	testfunc(&head, ft_lstnew(&num_array[2]));
+
+	s_linked_list_node_tmp = head;
+
+	for (int ite = 2; ite >= 0; ite--)
+	{
+		assert(s_linked_list_node_tmp != NULL);
+		assert(s_linked_list_node_tmp->content == &num_array[ite]);
+		s_linked_list_node_tmp = s_linked_list_node_tmp->next;
+	}
+	assert(s_linked_list_node_tmp == NULL);
+    printf("\nThe returned structure:\n");
+	ft_lstprint(head, int_to_str);
+	free_list(head);
+
+	/* Testing if new node to insert is a NULL pointer, the list should not be modified */
+	s_linked_list_node1 = ft_lstnew("1");
+	head = s_linked_list_node1;
+	testfunc(&head, NULL);
+    printf("\nThe returned structure:\n");
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->next == NULL);
+	ft_lstprint(head, str_to_str);
+	free_list(head);
+
+	/* Testing if the given pointer to the head of the list is NULL, it shouldn't return errors */
+	s_linked_list_node1 = ft_lstnew("1");
+
+	ft_lstadd_front(NULL, s_linked_list_node1);
+	free_list(s_linked_list_node1);
+	
 }
 
 int	main(void)
@@ -1368,7 +1670,7 @@ int	main(void)
 	assert((bool)ft_isdigit('A') == (bool)isdigit('A'));
 	assert((bool)ft_isdigit('0') == (bool)isdigit('0'));
 	assert((bool)ft_isdigit(')') == (bool)isdigit(')'));
-	printf("...\nTests ft_isdigit passed!\n\n\n");\
+	printf("...\nTests ft_isdigit passed!\n\n\n");
 
 	printf("Testing ft_isalnum:\n");
 	assert((bool)ft_isalnum('a') == (bool)isalnum('a'));
@@ -1504,13 +1806,21 @@ int	main(void)
 	test_strtrim(ft_strtrim);
 	printf("...\nTests ft_strtrim Passed!\n\n\n");
 
-	// printf("Testing ft_split:\n");
-	// test_split(ft_split);
-	// printf("...\nTests ft_split Passed!\n\n\n");
+	printf("Testing ft_split:\n");
+	test_split(ft_split);
+	printf("...\nTests ft_split Passed!\n\n\n");
 
 	printf("Testing ft_itoa:\n");
 	test_itoa(ft_itoa);
 	printf("...\nTests ft_itoa Passed!\n\n\n");
+
+	printf("Testing ft_strmapi:\n");
+	test_strmapi(ft_strmapi);
+	printf("...\nTests ft_strmapi Passed!\n\n\n");	
+
+	printf("Testing ft_striteri:\n");
+	test_striteri(ft_striteri);
+	printf("...\nTests ft_striteri Passed!\n\n\n");	
 
 	printf("Testing ft_putchar_fd:\n");
 	test_putchar_fd(ft_putchar_fd);
@@ -1553,4 +1863,12 @@ int	main(void)
 	test_putnbr_fd(ft_putnbr_fd, INT_MAX);
 	test_putnbr_fd(ft_putnbr_fd, INT_MIN);
 	printf("...\nTests ft_putnbr_fd Passed!\n\n\n");
+
+	printf("Testing ft_lstnew:\n");
+	test_ft_lstnew(ft_lstnew);
+	printf("...\nTests ft_lstnew Passed!\n\n\n");
+
+	printf("Testing ft_lstadd_front:\n");
+	test_ft_lstadd_front(ft_lstadd_front);
+	printf("...\nTests ft_lstadd_front Passed!\n\n\n");
 }
