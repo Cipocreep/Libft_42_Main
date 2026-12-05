@@ -27,7 +27,7 @@ void print_with_nulls(const char *buf, size_t total_size)
 	}
 	printf("\n");
 }
-
+/* Functions used to test striteri and strmapi */
 char ft_toupper_even(unsigned int pos, char c)
 {
 	if (pos % 2 == 0)
@@ -50,6 +50,45 @@ void ft_toupper_even_pointer(unsigned int pos, char *c)
 		}
 	}
 }
+
+/* Functions used to test ft_lstiter and ft_lstmap */
+
+void ft_toupper_void(void *ptr)
+{
+	char *string = ptr;
+	int ite = 0;
+
+	while (string[ite] != '\0')
+	{
+		if ((string[ite] >= 97) && (string[ite] <= 122))
+		{
+			string[ite] = string[ite] - 32;
+		}
+		ite++;
+	}
+}
+
+void *ft_toupper_dup_void(void *ptr)
+{
+	char *source = ptr;
+	char *dup;
+	size_t ite = 0;
+
+	dup = calloc(strlen(source) + 1, sizeof(char));
+	while (source[ite] != '\0')
+	{
+		dup[ite] = source[ite];
+		if ((dup[ite] >= 97) && (dup[ite] <= 122))
+		{
+			dup[ite] = dup[ite] - 32;
+		}
+		ite++;
+	}
+	return (dup);
+}
+
+
+
 
 /* pass as argument Content is a char* */
 char *str_to_str(void *content)
@@ -121,6 +160,52 @@ static void free_list(t_list *l)
     }
 }
 
+static void free_list_and_contents(t_list *l)
+{
+    t_list *next;
+
+    while (l)
+    {
+        next = l->next;
+        free(l->content);
+        free(l);
+        l = next;
+    }
+}
+
+/*  del functions  */
+static void del_free(void *p)
+{
+    free(p);
+}
+
+static void del_nothing(void *p)
+{
+    (void)p;
+}
+
+/* This del function is a fake,
+it records pointers and puts them in an array to check them later
+instead of deleting them */
+
+#define RECORD_MAX 16
+static void     *recorded_pointers[RECORD_MAX];
+static size_t   number_of_calls_to_del = 0;
+
+static void del_fake_record(void *ptr)
+{
+    if (number_of_calls_to_del < RECORD_MAX)
+        recorded_pointers[number_of_calls_to_del] = ptr;
+    number_of_calls_to_del++;
+}
+
+static void *del_fake_record_map(void *ptr)
+{
+    if (number_of_calls_to_del < RECORD_MAX)
+        recorded_pointers[number_of_calls_to_del] = ptr;
+    number_of_calls_to_del++;
+	return (ptr);
+}
 
 /* Start of actual Tests -----------------------------------------------------------------------------------------*/
 
@@ -163,7 +248,7 @@ void	test_memset(void *(*testfunc)(void *, int, size_t))
 	char ft_buffer[64];
  
 	num = 12;
-	ft_num = 2389348839;
+	ft_num = 23893488;
 	string = strdup("Hello, how are you doing?");
 	ft_string = strdup("Hello, how are you doing?");
 	unsigned_string = (unsigned char *)strdup("Goodbye, I don't want to see you again!");
@@ -173,7 +258,7 @@ void	test_memset(void *(*testfunc)(void *, int, size_t))
 	assert(memcmp(&num, &ft_num, sizeof(num)) == 0);
 
 	num = 12;
-	ft_num = 2389348839;
+	ft_num = 23893488;
 
 	int_ptr = &num;
 	ft_int_ptr = &ft_num;
@@ -218,7 +303,7 @@ void	test_bzero(void *(*testfunc)(void *, size_t))
 	unsigned char *unsigned_string_copy;
  
 	num = 12;
-	ft_num = 2389348839;
+	ft_num = 23893488;
 	string = strdup("Hello, how are you doing?");
 	ft_string = strdup("Hello, how are you doing?");
 	unsigned_string = (unsigned char *)strdup("Goodbye, I don't want to see you again!");
@@ -229,7 +314,7 @@ void	test_bzero(void *(*testfunc)(void *, size_t))
 	assert(memcmp(&num, &ft_num, sizeof(num)) == 0);
 
 	num = 12;
-	ft_num = 2389348839;
+	ft_num = 23893488;
 
 	int_ptr = &num;
 	ft_int_ptr = &ft_num;
@@ -1535,17 +1620,17 @@ void	test_ft_lstnew(t_list *(*testfunc)(void *))
 
 	index = 0;
 	*current_content = index;
-	printf("\nPointer to our content: %p\n\n", current_content);
+	// printf("\nPointer to our content: %p\n\n", current_content);
 
     s_linked_list = testfunc(current_content);
-    printf("The returned structure:\n");
+    // printf("The returned structure:\n");
 
 	int pos = 0;
 	while (pos < 1)
 	{
-		printf("Content: %d\n", *((int *)(s_linked_list[pos].content)));
-		printf("Position in linked list: %p\n", s_linked_list[pos].content);
-		printf("Valeur pointer vers la prochaine node: %p\n", s_linked_list[pos].next);
+		// printf("Content: %d\n", *((int *)(s_linked_list[pos].content)));
+		// printf("Position in linked list: %p\n", s_linked_list[pos].content);
+		// printf("Valeur pointer vers la prochaine node: %p\n", s_linked_list[pos].next);
 		assert(s_linked_list[pos].content == current_content);
 		assert(*((int *)(s_linked_list[pos].content)) == 0);
 		assert(s_linked_list[pos].next == NULL);
@@ -1577,8 +1662,8 @@ void	test_ft_lstadd_front(void (*testfunc)(t_list **, t_list *))
 	assert(head == s_linked_list_node2);
 	assert(s_linked_list_node2->next == s_linked_list_node1);
 	assert(s_linked_list_node1->next == NULL);
-    printf("\nThe returned structure:\n");
-	ft_lstprint(head, str_to_str);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, str_to_str);
 	free_list(head);
 
 	/* Test empty list */
@@ -1588,8 +1673,8 @@ void	test_ft_lstadd_front(void (*testfunc)(t_list **, t_list *))
     testfunc(&head, s_linked_list_node1);
 	assert(head == s_linked_list_node1);
 	assert(s_linked_list_node1->next == NULL);
-    printf("\nThe returned structure:\n");
-	ft_lstprint(head, str_to_str);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, str_to_str);
 	free_list(head);
 
 	
@@ -1613,8 +1698,8 @@ void	test_ft_lstadd_front(void (*testfunc)(t_list **, t_list *))
 	assert(s_linked_list_node2->next == s_linked_list_node3);
 	assert(s_linked_list_node3->next == s_linked_list_node4);
 	assert(s_linked_list_node4->next == NULL);
-    printf("\nThe returned structure:\n");
-	ft_lstprint(head, str_to_str);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, str_to_str);
 	free_list(head);
 
 	/*Testing with calling the function multiple times in a row*/
@@ -1634,18 +1719,18 @@ void	test_ft_lstadd_front(void (*testfunc)(t_list **, t_list *))
 		s_linked_list_node_tmp = s_linked_list_node_tmp->next;
 	}
 	assert(s_linked_list_node_tmp == NULL);
-    printf("\nThe returned structure:\n");
-	ft_lstprint(head, int_to_str);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, int_to_str);
 	free_list(head);
 
 	/* Testing if new node to insert is a NULL pointer, the list should not be modified */
 	s_linked_list_node1 = ft_lstnew("1");
 	head = s_linked_list_node1;
 	testfunc(&head, NULL);
-    printf("\nThe returned structure:\n");
 	assert(head == s_linked_list_node1);
 	assert(s_linked_list_node1->next == NULL);
-	ft_lstprint(head, str_to_str);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, str_to_str);
 	free_list(head);
 
 	/* Testing if the given pointer to the head of the list is NULL, it shouldn't return errors */
@@ -1655,6 +1740,512 @@ void	test_ft_lstadd_front(void (*testfunc)(t_list **, t_list *))
 	free_list(s_linked_list_node1);
 	
 }
+
+void	test_ft_lstsize(unsigned int (*testfunc)(t_list *))
+{
+	t_list	*s_linked_list_node1;
+	t_list	*s_linked_list_node2;
+	t_list	*s_linked_list_node3;
+	t_list	*s_linked_list_node4;
+	t_list	*head;
+	unsigned int count;
+
+
+	/* Test with NULL */
+    count = testfunc(NULL);
+	assert(count == 0);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(NULL, str_to_str);
+	// printf("Its given size: %d\n", count);	
+ 
+	/* Test list of length 1 */
+	s_linked_list_node1 = ft_lstnew("1");
+
+    count = testfunc(s_linked_list_node1);
+	assert(count == 1);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(s_linked_list_node1, str_to_str);
+	// printf("Its given size: %d\n", count);
+	free_list(s_linked_list_node1);
+
+
+	/* Test with a longer list */
+    s_linked_list_node1 = ft_lstnew("1");
+	s_linked_list_node2 = ft_lstnew("2");
+	s_linked_list_node3 = ft_lstnew("3");
+	s_linked_list_node4 = ft_lstnew("4");
+
+	head = s_linked_list_node1;
+	s_linked_list_node1->next = s_linked_list_node2; 
+	s_linked_list_node2->next = s_linked_list_node3; 
+	s_linked_list_node3->next = s_linked_list_node4;
+
+	count = testfunc(head);
+	assert(count == 4);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, str_to_str);
+	// printf("Its given size: %d\n", count);	
+	free_list(head);
+
+}
+
+void	test_ft_lstlast(t_list *(*testfunc)(t_list *))
+{
+	t_list	*s_linked_list_node1;
+	t_list	*s_linked_list_node2;
+	t_list	*s_linked_list_node3;
+	t_list	*s_linked_list_node4;
+	t_list	*head;
+	t_list	*last;
+
+    s_linked_list_node1 = ft_lstnew("1");
+	head = s_linked_list_node1;
+
+	/* Test with list with only one node */
+    last = testfunc(head);
+	assert(last == s_linked_list_node1);
+	assert(last->next == NULL);
+    // printf("\nThe returned node:\n");
+	// ft_lstprint(last, str_to_str);
+	free_list(head);
+
+	/* Test empty list */
+    last = testfunc(NULL);
+	assert(last == NULL);
+    // printf("\nThe returned last node:\n");
+	// ft_lstprint(last, str_to_str);
+
+	/* Test with a longer list */
+    s_linked_list_node1 = ft_lstnew("1");
+	s_linked_list_node2 = ft_lstnew("2");
+	s_linked_list_node3 = ft_lstnew("3");
+	s_linked_list_node4 = ft_lstnew("4");
+
+	head = s_linked_list_node1;
+	s_linked_list_node1->next = s_linked_list_node2;
+	s_linked_list_node2->next = s_linked_list_node3;
+	s_linked_list_node3->next = s_linked_list_node4;
+
+	last = testfunc(head);
+	assert(last == s_linked_list_node4);
+	assert(last->next == NULL);
+    // printf("\nThe returned node:\n");
+	// ft_lstprint(last, str_to_str);
+	free_list(head);	
+}
+
+void	test_ft_lstadd_back(void (*testfunc)(t_list **, t_list *))
+{
+	t_list	*s_linked_list_node1;
+	t_list	*s_linked_list_node2;
+	t_list	*s_linked_list_node3;
+	t_list	*s_linked_list_node4;
+	t_list	*s_linked_list_node5;
+	t_list	*s_linked_list_node_tmp;
+	t_list	*head;
+	char 	*string;
+
+	string = strdup("Hello, World!");
+    s_linked_list_node1 = ft_lstnew(string);
+	head = s_linked_list_node1;
+	s_linked_list_node2 = ft_lstnew("2");
+
+
+	/* Test with list with only one node */
+    testfunc(&head, s_linked_list_node2);
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->next == s_linked_list_node2);
+	assert(s_linked_list_node2->next == NULL);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, str_to_str);
+	free_list(head);
+
+	/* Test empty list */
+	s_linked_list_node1 = ft_lstnew("1");
+	head = NULL;
+
+    testfunc(&head, s_linked_list_node1);
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->next == NULL);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, str_to_str);
+	free_list(head);
+
+	/* Test with a longer list */
+    s_linked_list_node1 = ft_lstnew("1");
+	s_linked_list_node2 = ft_lstnew("2");
+	s_linked_list_node3 = ft_lstnew("3");
+	s_linked_list_node4 = ft_lstnew("4");
+	s_linked_list_node5 = ft_lstnew("5");
+
+	head = s_linked_list_node1;
+	s_linked_list_node1->next = s_linked_list_node2; 
+	s_linked_list_node2->next = s_linked_list_node3; 
+	s_linked_list_node3->next = s_linked_list_node4; 
+
+	testfunc(&head, s_linked_list_node5);
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->next == s_linked_list_node2);
+	assert(s_linked_list_node2->next == s_linked_list_node3);
+	assert(s_linked_list_node3->next == s_linked_list_node4);
+	assert(s_linked_list_node4->next == s_linked_list_node5);
+	assert(s_linked_list_node5->next == NULL);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, str_to_str);
+	free_list(head);
+
+	/*Testing with calling the function multiple times in a row*/
+	int num_array[3] = {1, 2, 3};
+	head = NULL;
+
+	testfunc(&head, ft_lstnew(&num_array[0]));
+	testfunc(&head, ft_lstnew(&num_array[1]));
+	testfunc(&head, ft_lstnew(&num_array[2]));
+
+	s_linked_list_node_tmp = head;
+
+	for (int ite = 0; ite < 3; ite++)
+	{
+		assert(s_linked_list_node_tmp != NULL);
+		assert(s_linked_list_node_tmp->content == &num_array[ite]);
+		s_linked_list_node_tmp = s_linked_list_node_tmp->next;
+	}
+	assert(s_linked_list_node_tmp == NULL);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, int_to_str);
+	free_list(head);
+
+	/* Testing if new node to insert is a NULL pointer, the list should not be modified */
+	s_linked_list_node1 = ft_lstnew("1");
+	head = s_linked_list_node1;
+	testfunc(&head, NULL);
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->next == NULL);
+    // printf("\nThe returned structure:\n");
+	// ft_lstprint(head, str_to_str);
+	free_list(head);
+
+	/* Testing if the given pointer to the head of the list is NULL, it shouldn't return errors */
+	s_linked_list_node1 = ft_lstnew("1");
+
+	ft_lstadd_front(NULL, s_linked_list_node1);
+	free_list(s_linked_list_node1);
+	
+}
+
+void	test_ft_lstdelone(void (*testfunc)(t_list *, void (*del)(void *)))
+{
+	t_list	*s_linked_list_node1;
+	t_list	*s_linked_list_node2;
+	t_list	*s_linked_list_node3;
+	t_list	*s_linked_list_node4;
+	t_list	*s_linked_list_node5;
+	t_list	*head;
+	char	*string;
+
+	string = strdup("Hello, World!");
+    s_linked_list_node1 = ft_lstnew(string);
+	head = s_linked_list_node1;
+
+	/* Test with list with only one node, record that would happen if I delete */
+	number_of_calls_to_del = 0;
+    testfunc(head, del_fake_record);
+	assert(number_of_calls_to_del == 1);
+	assert(recorded_pointers[0] == string);
+
+	/* Test with list with only one node, actually free the data */
+	free(string);
+
+	/* Test empty list */
+	head = NULL;
+	number_of_calls_to_del = 0;
+    testfunc(head, del_fake_record);
+	assert(number_of_calls_to_del == 0);
+
+	/* Testing if the given del function is a NULL pointer instead */
+	string = strdup("Hello, World!");
+	s_linked_list_node1 = ft_lstnew(string);
+	head = s_linked_list_node1;
+	testfunc(head, NULL);
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->content == string);
+
+	testfunc(head, del_free);
+
+	/* Test with a longer list, deleting in the middle of it */
+	int a = 1, b = 2, c = 3, d = 4, e = 5;
+    s_linked_list_node1 = ft_lstnew(&a);
+	s_linked_list_node2 = ft_lstnew(&b);
+	s_linked_list_node3 = ft_lstnew(&c);
+	s_linked_list_node4 = ft_lstnew(&d);
+	s_linked_list_node5 = ft_lstnew(&e);
+
+	head = s_linked_list_node1;
+	s_linked_list_node1->next = s_linked_list_node2; 
+	s_linked_list_node2->next = s_linked_list_node3; 
+	s_linked_list_node3->next = s_linked_list_node4;
+	s_linked_list_node4->next = s_linked_list_node5; 
+
+	number_of_calls_to_del = 0;
+	s_linked_list_node2->next = s_linked_list_node4; // Exemple of relinking the list before deleting
+	testfunc(s_linked_list_node3, del_fake_record);
+	assert(number_of_calls_to_del == 1);
+	assert(recorded_pointers[0] == &c);
+	assert(s_linked_list_node1->content == &a);
+	assert(s_linked_list_node2->content == &b);
+	assert(s_linked_list_node4->content == &d);
+	assert(s_linked_list_node5->content == &e);
+	assert(s_linked_list_node1->next == s_linked_list_node2);
+	assert(s_linked_list_node2->next == s_linked_list_node4);
+	assert(s_linked_list_node4->next == s_linked_list_node5);
+	assert(s_linked_list_node5->next == NULL);
+	free_list(head);
+}
+
+void	test_ft_lstclear(void (*testfunc)(t_list **, void (*del)(void *)))
+{
+	t_list	*s_linked_list_node1;
+	t_list	*s_linked_list_node2;
+	t_list	*s_linked_list_node3;
+	t_list	*s_linked_list_node4;
+	t_list	*s_linked_list_node5;
+	t_list	*head;
+	char	*string;
+
+	string = strdup("Hello, World!");
+    s_linked_list_node1 = ft_lstnew(string);
+	head = s_linked_list_node1;
+
+	/* Test with list with only one node, record that would happen if I delete the content */
+	number_of_calls_to_del = 0;
+    testfunc(&head, del_fake_record);
+	assert(head == NULL);
+	assert(number_of_calls_to_del == 1);
+	assert(recorded_pointers[0] == string);
+
+	/* Test empty list */
+	head = NULL;
+	number_of_calls_to_del = 0;
+    testfunc(&head, del_fake_record);
+	assert(number_of_calls_to_del == 0);
+
+	/* Testing if the given del function is a NULL pointer instead */
+	string = strdup("Hello, World!");
+	s_linked_list_node1 = ft_lstnew(string);
+	head = s_linked_list_node1;
+	testfunc(&head, NULL);
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->content == string);
+
+	testfunc(&head, del_free);
+
+	/* Test with a longer list, deleting in the middle of it */
+	int a = 1, b = 2, c = 3, d = 4, e = 5;
+    s_linked_list_node1 = ft_lstnew(&a);
+	s_linked_list_node2 = ft_lstnew(&b);
+	s_linked_list_node3 = ft_lstnew(&c);
+	s_linked_list_node4 = ft_lstnew(&d);
+	s_linked_list_node5 = ft_lstnew(&e);
+
+	head = s_linked_list_node1;
+	s_linked_list_node1->next = s_linked_list_node2; 
+	s_linked_list_node2->next = s_linked_list_node3; 
+	s_linked_list_node3->next = s_linked_list_node4;
+	s_linked_list_node4->next = s_linked_list_node5; 
+
+	number_of_calls_to_del = 0;
+
+	/* Reminder of why ft_lstclear(&s_linked_list_node3, del_fake_record) doesn't work,
+	but ft_lstclear(&s_linked_list_node2->next, del_fake_record) does. 
+	
+	Both s_linked_list_node3 (the variable) and node2->next (the field) hold the same address,
+	but they are two separate pointer copies stored in two different places.
+
+	ft_lstclear(&s_linked_list_node3, ...): frees node 3, then nulls the variable. 
+	Node 2's next field is a different copy and is never touched, 
+	so it still holds the address of the now-freed node 3. 
+	That's a dangling pointer, and your assert node2->next == NULL correctly fails.
+	ft_lstclear(&s_linked_list_node2->next, ...): frees node 3, 
+	then nulls the field itself, so node2->next == NULL holds. */
+
+	testfunc(&s_linked_list_node2->next, del_fake_record);
+	assert(number_of_calls_to_del == 3);
+	assert(recorded_pointers[0] == &c);
+	assert(recorded_pointers[1] == &d);
+	assert(recorded_pointers[2] == &e);
+	assert(s_linked_list_node1->content == &a);
+	assert(s_linked_list_node2->content == &b);
+	assert(s_linked_list_node1->next == s_linked_list_node2);
+	assert(s_linked_list_node2->next == NULL);
+}
+
+void	test_ft_lstiter(void (*testfunc)(t_list *, void (*f)(void *)))
+{
+	t_list	*s_linked_list_node1;
+	t_list	*s_linked_list_node2;
+	t_list	*s_linked_list_node3;
+	t_list	*s_linked_list_node4;
+	t_list	*s_linked_list_node5;
+	t_list	*head;
+	char	*string1;
+	char	*string2;
+
+	/* Test with modifying a string */
+	string1 = strdup("Hello, ");
+	string2 = strdup("World!");
+    s_linked_list_node1 = ft_lstnew(string1);
+	s_linked_list_node2 = ft_lstnew(string2);
+	s_linked_list_node1->next = s_linked_list_node2;
+	head = s_linked_list_node1;
+
+	number_of_calls_to_del = 0;
+    testfunc(head, ft_toupper_void);
+	assert(strcmp(string1, "HELLO, ") == 0);
+	assert(strcmp(string2, "WORLD!") == 0);
+	assert(head->content == string1);
+	assert(head->next == s_linked_list_node2);
+	assert(s_linked_list_node2->next == NULL);
+	free_list(head);
+
+	/* Test empty list */
+	head = NULL;
+	number_of_calls_to_del = 0;
+    testfunc(head, del_fake_record);
+	assert(number_of_calls_to_del == 0);
+
+	/* Testing if the given del function is a NULL pointer instead */
+	s_linked_list_node1 = ft_lstnew(string1);
+	head = s_linked_list_node1;
+	testfunc(head, NULL); 
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->content == string1);
+	free_list(head);
+	free(string1);
+	free(string2);
+
+	/* Test with a longer list, checking if our f function is indeed called on every element of the list */
+	int int_array[5] = {1, 2, 3, 4, 5};
+
+    s_linked_list_node1 = ft_lstnew(&int_array[0]);
+	s_linked_list_node2 = ft_lstnew(&int_array[1]);
+	s_linked_list_node3 = ft_lstnew(&int_array[2]);
+	s_linked_list_node4 = ft_lstnew(&int_array[3]);
+	s_linked_list_node5 = ft_lstnew(&int_array[4]);
+
+	head = s_linked_list_node1;
+	s_linked_list_node1->next = s_linked_list_node2; 
+	s_linked_list_node2->next = s_linked_list_node3; 
+	s_linked_list_node3->next = s_linked_list_node4;
+	s_linked_list_node4->next = s_linked_list_node5; 
+
+	number_of_calls_to_del = 0;
+
+	testfunc(head, del_fake_record);
+	assert(number_of_calls_to_del == 5);
+	assert(recorded_pointers[0] == &int_array[0]);
+	assert(recorded_pointers[1] == &int_array[1]);
+	assert(recorded_pointers[2] == &int_array[2]);
+	assert(recorded_pointers[3] == &int_array[3]);
+	assert(recorded_pointers[4] == &int_array[4]);
+	free_list(head);
+}
+
+void	test_ft_lstmap(t_list *(*testfunc)(t_list *, void *(*f)(void *), void (*del)(void *)))
+{
+	t_list	*s_linked_list_node1;
+	t_list	*s_linked_list_node2;
+	t_list	*s_linked_list_node3;
+	t_list	*s_linked_list_node4;
+	t_list	*s_linked_list_node5;
+	t_list	*head;
+	t_list	*dup_head;
+	char	*string1;
+	char	*string2;
+
+	/* Test with modifying a string */
+	string1 = strdup("Hello, ");
+	string2 = strdup("World!");
+    s_linked_list_node1 = ft_lstnew(string1);
+	s_linked_list_node2 = ft_lstnew(string2);
+	s_linked_list_node1->next = s_linked_list_node2;
+	head = s_linked_list_node1;
+
+	number_of_calls_to_del = 0;
+    dup_head = testfunc(head, ft_toupper_dup_void, del_free);
+	assert(dup_head != NULL);
+	assert(strcmp(dup_head->content, "HELLO, ") == 0);
+	assert(strcmp(dup_head->next->content, "WORLD!") == 0);
+	assert(dup_head->next->next == NULL);
+
+	/* Checking we're indeed dealing with different lists*/
+	assert(dup_head != head);
+	assert(dup_head->next != head->next);
+	assert(head->content != dup_head->content);
+
+	free_list_and_contents(head);
+	free_list_and_contents(dup_head);
+
+	/* Test empty list */
+	head = NULL;
+	number_of_calls_to_del = 0;
+    testfunc(head, del_fake_record_map, del_nothing);
+	assert(number_of_calls_to_del == 0);
+
+	/* Testing if the given f function is a NULL pointer instead */
+	string1 = strdup("Hello, ");
+
+	s_linked_list_node1 = ft_lstnew(string1);
+	head = s_linked_list_node1;
+	testfunc(head, NULL, del_free); 
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->content == string1);
+	free_list(head);
+
+	/* Testing if the given del function is a NULL pointer instead */
+	s_linked_list_node1 = ft_lstnew(string1);
+	head = s_linked_list_node1;
+	testfunc(head, del_fake_record_map, NULL); 
+	assert(head == s_linked_list_node1);
+	assert(s_linked_list_node1->content == string1);
+	free_list(head);
+
+	free(string1);
+
+	/* Test with a longer list, checking if our f function is indeed called on every element of the list */
+	int int_array[5] = {1, 2, 3, 4, 5};
+
+    s_linked_list_node1 = ft_lstnew(&int_array[0]);
+	s_linked_list_node2 = ft_lstnew(&int_array[1]);
+	s_linked_list_node3 = ft_lstnew(&int_array[2]);
+	s_linked_list_node4 = ft_lstnew(&int_array[3]);
+	s_linked_list_node5 = ft_lstnew(&int_array[4]);
+
+	head = s_linked_list_node1;
+	s_linked_list_node1->next = s_linked_list_node2; 
+	s_linked_list_node2->next = s_linked_list_node3; 
+	s_linked_list_node3->next = s_linked_list_node4;
+	s_linked_list_node4->next = s_linked_list_node5; 
+
+	number_of_calls_to_del = 0;
+
+	dup_head = testfunc(head, del_fake_record_map, del_nothing);
+	assert(number_of_calls_to_del == 5);
+	assert(recorded_pointers[0] == &int_array[0]);
+	assert(recorded_pointers[1] == &int_array[1]);
+	assert(recorded_pointers[2] == &int_array[2]);
+	assert(recorded_pointers[3] == &int_array[3]);
+	assert(recorded_pointers[4] == &int_array[4]);
+
+	assert(dup_head->content == &int_array[0]);
+	assert(dup_head->next->content == &int_array[1]);
+	assert(dup_head->next->next->content == &int_array[2]);
+	assert(dup_head->next->next->next->content == &int_array[3]);
+	assert(dup_head->next->next->next->next->content == &int_array[4]);
+
+	free_list(head);
+	free_list(dup_head);
+}
+
 
 int	main(void)
 {
@@ -1871,4 +2462,32 @@ int	main(void)
 	printf("Testing ft_lstadd_front:\n");
 	test_ft_lstadd_front(ft_lstadd_front);
 	printf("...\nTests ft_lstadd_front Passed!\n\n\n");
+
+	printf("Testing ft_lstsize:\n");
+	test_ft_lstsize(ft_lstsize);
+	printf("...\nTests ft_lstsize Passed!\n\n\n");
+
+	printf("Testing ft_lstlast:\n");
+	test_ft_lstlast(ft_lstlast);
+	printf("...\nTests ft_lstlast Passed!\n\n\n");
+
+	printf("Testing ft_lstadd_back:\n");
+	test_ft_lstadd_back(ft_lstadd_back);
+	printf("...\nTests ft_lstadd_back Passed!\n\n\n");
+
+	printf("Testing ft_lstdelone:\n");
+	test_ft_lstdelone(ft_lstdelone);
+	printf("...\nTests ft_lstdelone Passed!\n\n\n");
+
+	printf("Testing ft_lstclear:\n");
+	test_ft_lstclear(ft_lstclear);
+	printf("...\nTests ft_lstclear Passed!\n\n\n");
+
+	printf("Testing ft_lststiter:\n");
+	test_ft_lstiter(ft_lstiter);
+	printf("...\nTests ft_lststiter Passed!\n\n\n");
+
+	printf("Testing ft_lstmap:\n");
+	test_ft_lstmap(ft_lstmap);
+	printf("...\nTests ft_lstmap Passed!\n\n\n");
 }
